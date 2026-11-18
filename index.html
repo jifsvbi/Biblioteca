@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BiblioTech - Sistema de Biblioteca</title>
+  <!-- Fontes do Design System: Merriweather e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR PARA ALTERNAR ENTRE AS 5 TELAS -->
+  <div class="top-switcher">
+    <span class="switcher-title">BiblioTech • Telas:</span>
+    <div class="switcher-buttons">
+      <button class="tab-btn active" onclick="mostrarTela('explore', this)">1. Início & Exploração</button>
+      <button class="tab-btn" onclick="mostrarTela('details', this)">2. Detalhes do Livro</button>
+      <button class="tab-btn" onclick="mostrarTela('profile', this)">3. Perfil do Usuário</button>
+      <button class="tab-btn" onclick="mostrarTela('admin', this)">4. Painel Admin</button>
+      <button class="tab-btn" onclick="mostrarTela('mobile', this)">5. Mobile & Leitor</button>
+    </div>
+  </div>
+
+  <!-- NOTIFICAÇÃO FLUTUANTE -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- CABEÇALHO PRINCIPAL -->
+  <header id="main-header" class="main-header">
+    <div class="container header-content">
+      <div class="logo" onclick="mostrarTela('explore')">
+        <div class="logo-icon">BT</div>
+        <div>
+          <strong>BiblioTech</strong>
+          <small>Acervo Universitário e Público</small>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <a href="#" onclick="mostrarTela('explore'); return false;">Catálogo</a>
+        <a href="#" onclick="mostrarTela('details'); return false;">Obra em Destaque</a>
+        <a href="#" onclick="mostrarTela('profile'); return false;">Minha Estante</a>
+      </nav>
+
+      <button class="user-pill" onclick="mostrarTela('profile')">
+        <span class="avatar-circle">AC</span>
+        <span>Ana Clara Silva</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       TELA 1: INÍCIO & EXPLORAÇÃO
+       ========================================================= -->
+  <main id="screen-explore" class="screen active">
+    <section class="hero">
+      <div class="container">
+        <span class="badge badge-amber">Catálogo Unificado</span>
+        <h1>Explore o Acervo Universitário e Público</h1>
+        <p class="subtitle">Pesquise livros físicos, edições críticas e amostras digitais com reserva imediata.</p>
+
+        <!-- Barra de Pesquisa -->
+        <div class="search-box">
+          <input type="text" id="input-busca" placeholder="Buscar por título, autor ou ISBN..." oninput="filtrarCatalogo()" />
+          <select id="select-categoria" onchange="filtrarCatalogo()">
+            <option value="Todas">Todas as Categorias</option>
+            <option value="Literatura Brasileira">Literatura Brasileira</option>
+            <option value="Ciência da Computação">Ciência da Computação</option>
+            <option value="Economia & História">Economia & História</option>
+            <option value="Ciências Biológicas">Ciências Biológicas</option>
+          </select>
+          <label class="checkbox-label">
+            <input type="checkbox" id="check-disponivel" onchange="filtrarCatalogo()" />
+            Apenas disponíveis
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="container section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Catalogação Recente</span>
+          <h2>Últimas Aquisições</h2>
+        </div>
+      </div>
+      <!-- Preenchido via JavaScript -->
+      <div id="grid-livros" class="books-grid"></div>
+    </section>
+
+    <section class="section-white">
+      <div class="container section-block">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker text-green">Ranking do Mês</span>
+            <h2>Mais Emprestados do Mês</h2>
+          </div>
+        </div>
+        <!-- Preenchido via JavaScript -->
+        <div id="grid-mais-emprestados" class="ranking-grid"></div>
+      </div>
+    </section>
+
+    <section class="container section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Curadoria</span>
+          <h2>Listas Temáticas em Destaque</h2>
+        </div>
+      </div>
+      <div class="lists-grid">
+        <div class="theme-card" onclick="abrirDetalhesLivro('bk-001')">
+          <div class="theme-banner bg-primary">Curadoria Docente • 24 obras</div>
+          <div class="theme-body">
+            <h3>Clássicos da Literatura em Edições Críticas</h3>
+            <p>Obras fundamentais comentadas para cursos de Letras e Humanidades.</p>
+          </div>
+        </div>
+        <div class="theme-card" onclick="abrirDetalhesLivro('bk-002')">
+          <div class="theme-banner bg-secondary">Alta Demanda • 18 obras</div>
+          <div class="theme-body">
+            <h3>Inteligência Artificial, Dados e Computação</h3>
+            <p>Bibliografia essencial sobre sistemas distribuídos, algoritmos e ética.</p>
+          </div>
+        </div>
+        <div class="theme-card" onclick="abrirDetalhesLivro('bk-004')">
+          <div class="theme-banner bg-tertiary">Acervo Verde • 31 obras</div>
+          <div class="theme-body">
+            <h3>Sustentabilidade, Clima e Biodiversidade</h3>
+            <p>Pesquisas interdisciplinares sobre ecologia e conservação ambiental.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       TELA 2: DETALHES DO LIVRO
+       ========================================================= -->
+  <main id="screen-details" class="screen">
+    <div class="container section-block">
+      <div class="breadcrumb">
+        <a href="#" onclick="mostrarTela('explore'); return false;">← Voltar ao Catálogo</a>
+      </div>
+
+      <!-- Conteúdo dinâmico do livro selecionado preenchido via JS -->
+      <div id="detalhes-livro-container"></div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       TELA 3: PERFIL DO USUÁRIO
+       ========================================================= -->
+  <main id="screen-profile" class="screen">
+    <div class="container section-block profile-layout">
+      <!-- Coluna Esquerda: Cartão do Leitor -->
+      <aside class="card profile-sidebar">
+        <div class="avatar-large">AC</div>
+        <h2 id="perfil-nome">Ana Clara Silva</h2>
+        <p class="muted" id="perfil-curso">Graduação • Letras & Humanidades</p>
+        <span class="badge badge-green">Cadastro Ativo • Regular</span>
+
+        <div class="stats-mini-grid">
+          <div>
+            <strong id="stat-ativos">2</strong>
+            <span>Empréstimos</span>
+          </div>
+          <div>
+            <strong id="stat-reservas">1</strong>
+            <span>Reservas</span>
+          </div>
+          <div>
+            <strong>18</strong>
+            <span>Lidos (2026)</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" onclick="mostrarTela('mobile')">
+          Abrir Carteirinha Digital
+        </button>
+      </aside>
+
+      <!-- Coluna Direita: Empréstimos, Reservas e Meta -->
+      <div class="profile-content">
+        <div class="card">
+          <h3>Meus Empréstimos em Andamento</h3>
+          <div id="lista-emprestimos-usuario" class="stack-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Minhas Reservas</h3>
+          <div id="lista-reservas-usuario" class="stack-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Meta Anual de Leitura (2026)</h3>
+          <p class="muted">18 de 24 livros concluídos (75%)</p>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 75%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       TELA 4: PAINEL DO ADMINISTRADOR
+       ========================================================= -->
+  <main id="screen-admin" class="screen">
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="admin-brand">
+          <strong>BiblioTech</strong>
+          <small>Painel Administrativo</small>
+        </div>
+        <ul class="admin-menu">
+          <li class="active">Painel & Balcão Rápido</li>
+          <li onclick="mostrarTela('explore')">Ir para Portal Público</li>
+        </ul>
+      </aside>
+
+      <div class="admin-main">
+        <div class="admin-header">
+          <h1>Painel de Controle & Balcão de Circulação</h1>
+          <span class="badge badge-primary">Campus I • Biblioteca Central</span>
+        </div>
+
+        <!-- Indicadores (KPIs) -->
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <span>Empréstimos Ativos</span>
+            <strong id="kpi-emprestimos">4</strong>
+          </div>
+          <div class="card kpi-card">
+            <span>Exemplares Disponíveis</span>
+            <strong id="kpi-disponiveis" class="text-green">6</strong>
+          </div>
+          <div class="card kpi-card">
+            <span>Reservas Pendentes</span>
+            <strong id="kpi-reservas" class="text-amber">1</strong>
+          </div>
+          <div class="card kpi-card kpi-danger">
+            <span>Em Atraso</span>
+            <strong>1</strong>
+          </div>
+        </div>
+
+        <!-- Balcão Rápido: Empréstimo e Devolução -->
+        <div class="card">
+          <h3>Balcão Rápido: Empréstimo & Devolução</h3>
+          <p class="muted">Registre a saída ou devolução de um exemplar usando o código de barras.</p>
+
+          <form id="form-balcao" class="desk-form" onsubmit="processarBalcao(event)">
+            <div class="form-group">
+              <label>Operação</label>
+              <select id="balcao-modo" onchange="alternarCamposBalcao()">
+                <option value="emprestimo">Novo Empréstimo</option>
+                <option value="devolucao">Registrar Devolução</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="campo-ra">
+              <label>RA do Leitor</label>
+              <input type="text" id="balcao-ra" value="2024.1.08891" />
+            </div>
+
+            <div class="form-group" id="campo-nome">
+              <label>Nome do Leitor</label>
+              <input type="text" id="balcao-nome" value="Ana Clara Silva" />
+            </div>
+
+            <div class="form-group">
+              <label>Código do Exemplar</label>
+              <input type="text" id="balcao-tombo" value="BIB-2024-00101" placeholder="Ex: BIB-2024-00101" required />
+            </div>
+
+            <button type="submit" class="btn btn-secondary">Confirmar Operação</button>
+          </form>
+        </div>
+
+        <!-- Tabela de Circulação -->
+        <div class="card">
+          <h3>Registros de Circulação Ativa</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Protocolo</th>
+                  <th>Leitor</th>
+                  <th>Obra / Tombo</th>
+                  <th>Devolução</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-circulacao-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       TELA 5: MOBILE (CARTEIRINHA DIGITAL & LEITOR DE E-BOOK)
+       ========================================================= -->
+  <main id="screen-mobile" class="screen">
+    <div class="container section-block">
+      <div class="center-text">
+        <span class="badge badge-amber">Versão Mobile</span>
+        <h1>Carteirinha Digital & Leitor de Amostras</h1>
+      </div>
+
+      <div class="mobile-showcase">
+        <!-- Celular 1: Carteirinha -->
+        <div class="phone-frame">
+          <div class="phone-topbar">
+            <strong>BiblioTech</strong>
+            <span class="badge badge-green">ONLINE</span>
+          </div>
+
+          <div class="id-card">
+            <small>CARTEIRINHA UNIVERSITÁRIA • 2026</small>
+            <h3>Ana Clara Silva</h3>
+            <p>RA: 2024.1.08891</p>
+            <div class="qr-box">
+              <div class="qr-fake">QR CODE</div>
+              <div>
+                <strong>USR-20248891</strong>
+                <small class="text-green">✓ Cadastro Regular</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="phone-summary">
+            <div class="summary-item">
+              <span>Empréstimos Ativos</span>
+              <strong id="mobile-qtd-emprestimos">2</strong>
+            </div>
+            <div class="summary-item">
+              <span>Reservas Disponíveis</span>
+              <strong id="mobile-qtd-reservas">1</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Celular 2: Leitor Digital -->
+        <div id="phone-reader" class="phone-frame reader-light">
+          <div class="phone-topbar">
+            <button class="btn-link" onclick="mostrarTela('details')">← Voltar</button>
+            <div class="reader-controls">
+              <button onclick="mudarFonte(-1)">A-</button>
+              <button onclick="mudarFonte(1)">A+</button>
+            </div>
+          </div>
+
+          <div id="leitor-conteudo" class="reader-body">
+            <small class="text-amber">CAPÍTULO III</small>
+            <h3>A Denúncia</h3>
+            <p>
+              Muitas vezes, sentado à varanda da antiga casa de Matacavalos, revisitava as tardes
+              silenciosas em que José Dias caminhava de um lado para o outro, preparando algum
+              discurso solene para minha mãe.
+            </p>
+            <p>
+              — Dona Glória, dizia ele parando subitamente junto à janela, é preciso que Bentinho
+              vá para o seminário quanto antes. Os tempos mudam, e a promessa feita a Deus não
+              admite delongas.
+            </p>
+          </div>
+
+          <div class="phone-footer">
+            <button onclick="mudarTemaLeitor('light')">Claro</button>
+            <button onclick="mudarTemaLeitor('sepia')">Sépia</button>
+            <button onclick="mudarTemaLeitor('dark')">Noturno</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer id="main-footer" class="main-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>BiblioTech</strong>
+        <p>Sistema integrado de gestão de acervos universitários e públicos.</p>
+      </div>
+      <div>
+        <strong>Unidades</strong>
+        <p>Biblioteca Central: 07h30 às 22h30</p>
+        <p>Setorial Exatas: 08h00 às 21h00</p>
+      </div>
+      <div>
+        <strong>Administração</strong>
+        <button class="btn btn-secondary" onclick="mostrarTela('admin')">Acessar Painel Admin</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
