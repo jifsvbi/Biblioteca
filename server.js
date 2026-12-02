@@ -110,8 +110,9 @@ app.get('/api/usuario/:ra', async (req, res) => {
 
 // 3. Criar nova reserva
 app.post('/api/reservas', async (req, res) => {
-  const conn = await pool.getConnection();
+  let conn;
   try {
+    conn = await pool.getConnection();
     const { ra, livroId, tombo } = req.body;
     await conn.beginTransaction();
 
@@ -133,10 +134,10 @@ app.post('/api/reservas', async (req, res) => {
     await conn.commit();
     res.json({ sucesso: true, id: resId });
   } catch (err) {
-    await conn.rollback();
+    if (conn) await conn.rollback();
     res.status(400).json({ erro: err.message });
   } finally {
-    conn.release();
+    if (conn) conn.release();
   }
 });
 
@@ -190,8 +191,9 @@ app.get('/api/admin/circulacao', async (req, res) => {
 
 // 6. Registrar empréstimo ou devolução no MySQL
 app.post('/api/admin/balcao', async (req, res) => {
-  const conn = await pool.getConnection();
+  let conn;
   try {
+    conn = await pool.getConnection();
     const { modo, ra, nome, tombo } = req.body;
     await conn.beginTransaction();
 
@@ -233,12 +235,25 @@ app.post('/api/admin/balcao', async (req, res) => {
     await conn.commit();
     res.json({ sucesso: true });
   } catch (err) {
-    await conn.rollback();
+    if (conn) await conn.rollback();
     res.status(400).json({ erro: err.message });
   } finally {
-    conn.release();
+    if (conn) conn.release();
   }
 });
+
+async function verificarBanco() {
+  try {
+    const connection = await pool.getConnection();
+    await connection.ping();
+    connection.release();
+    console.log('Conexão com MySQL estabelecida na porta 3307.');
+  } catch (err) {
+    console.error(`Não foi possível conectar ao MySQL: ${err.code || err.message}`);
+  }
+}
+
+verificarBanco();
 
 const PORT = 3007;
 app.listen(PORT, () => {
