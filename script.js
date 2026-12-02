@@ -1,197 +1,58 @@
 /* ==========================================================================
-   PARTE 1: CAMADA DE DADOS E SERVIÇOS (PRONTA PARA CONECTAR AO BACK-END)
-   - Não utiliza localStorage (dados ficam apenas em memória).
-   - Quando tiver sua API REST, substitua o conteúdo destas funções por fetch().
+   PARTE 1: COMUNICAÇÃO COM O BACK-END (API REST + MYSQL)
    ========================================================================== */
 
-const bancoEmMemoria = {
-  livros: [
-    {
-      id: 'bk-001',
-      titulo: 'Dom Casmurro: Edição Crítica e Anotada',
-      autor: 'Machado de Assis',
-      editora: 'Editora Universitária Nacional',
-      ano: 2024,
-      isbn: '978-85-359-0277-8',
-      categoria: 'Literatura Brasileira',
-      paginas: 416,
-      emprestimosMes: 89,
-      sinopse:
-        'Edição crítica com notas filológicas, variantes textuais e ensaios introdutórios sobre a obra-prima de Machado de Assis.',
-      exemplares: [
-        { tombo: 'BIB-2024-00101', campus: 'Biblioteca Central', estante: 'Estante B-14', status: 'Disponível' },
-        { tombo: 'BIB-2024-00102', campus: 'Biblioteca Central', estante: 'Sala Especial 03', status: 'Disponível' },
-        { tombo: 'BIB-2024-00103', campus: 'Setorial Humanidades', estante: 'Estante L-02', status: 'Emprestado' }
-      ]
-    },
-    {
-      id: 'bk-002',
-      titulo: 'Arquitetura de Sistemas Distribuídos Modernos',
-      autor: 'Dra. Helena Vasconcelos',
-      editora: 'Imprensa Politécnica',
-      ano: 2025,
-      isbn: '978-65-550-1184-2',
-      categoria: 'Ciência da Computação',
-      paginas: 528,
-      emprestimosMes: 114,
-      sinopse:
-        'Guia completo sobre consenso distribuído, tolerância a falhas, replicação de dados e escalabilidade em nuvem.',
-      exemplares: [
-        { tombo: 'BIB-2025-00410', campus: 'Setorial Exatas', estante: 'Estante C-08', status: 'Disponível' },
-        { tombo: 'BIB-2025-00411', campus: 'Biblioteca Central', estante: 'Estante T-19', status: 'Emprestado' }
-      ]
-    },
-    {
-      id: 'bk-003',
-      titulo: 'História Econômica do Brasil Contemporâneo',
-      autor: 'Prof. Antônio Carlos Nogueira',
-      editora: 'Editora Acadêmica Paulista',
-      ano: 2024,
-      isbn: '978-85-713-9402-1',
-      categoria: 'Economia & História',
-      paginas: 384,
-      emprestimosMes: 96,
-      sinopse:
-        'Análise documental e estatística dos ciclos produtivos, instituições e desenvolvimento regional brasileiro.',
-      exemplares: [
-        { tombo: 'BIB-2024-00822', campus: 'Biblioteca Central', estante: 'Estante E-04', status: 'Disponível' }
-      ]
-    },
-    {
-      id: 'bk-004',
-      titulo: 'Ecologia Tropical e Conservação da Biodiversidade',
-      autor: 'Marina Prado & Carlos Teles',
-      editora: 'Edições Biociências',
-      ano: 2025,
-      isbn: '978-65-890-3321-0',
-      categoria: 'Ciências Biológicas',
-      paginas: 462,
-      emprestimosMes: 74,
-      sinopse:
-        'Estudos de campo na Mata Atlântica e Amazônia combinados com modelagem ecológica e mudanças climáticas.',
-      exemplares: [
-        { tombo: 'BIB-2025-00915', campus: 'Setorial Biociências', estante: 'Estante BIO-11', status: 'Disponível' }
-      ]
-    }
-  ],
+const API_URL = 'http://localhost:3007/api';
+const RA_USUARIO_LOGADO = '2024.1.08891';
 
-  usuario: {
-    ra: '2024.1.08891',
-    nome: 'Ana Clara Silva',
-    emprestimosAtivos: [
-      {
-        id: 'EMP-9088',
-        titulo: 'Arquitetura de Sistemas Distribuídos Modernos',
-        tombo: 'BIB-2025-00411',
-        devolucao: '25/11/2026',
-        renovacoes: 0
-      },
-      {
-        id: 'EMP-9041',
-        titulo: 'Metodologia da Pesquisa Científica',
-        tombo: 'BIB-2023-00301',
-        devolucao: '22/11/2026',
-        renovacoes: 1
-      }
-    ],
-    reservas: [
-      {
-        id: 'RES-412',
-        titulo: 'História Econômica do Brasil Contemporâneo',
-        campus: 'Biblioteca Central',
-        status: 'Pronto para Retirada'
-      }
-    ]
-  },
+let cacheLivros = [];
 
-  circulacao: [
-    { protocolo: 'EMP-9094', leitor: 'Lucas Mendes (2023.2.04412)', obra: 'Dom Casmurro (BIB-2024-00103)', devolucao: '28/11/2026', status: 'Em dia' },
-    { protocolo: 'EMP-9088', leitor: 'Ana Clara Silva (2024.1.08891)', obra: 'Arquitetura de Sistemas (BIB-2025-00411)', devolucao: '25/11/2026', status: 'Em dia' },
-    { protocolo: 'EMP-8970', leitor: 'Rafael Oliveira (2022.1.01933)', obra: 'Introdução à Análise Real (BIB-2021-00712)', devolucao: '15/11/2026', status: 'Em atraso' }
-  ]
-};
-
-// Objeto que centraliza as chamadas (futura ponte com seu Back-end)
 const apiService = {
   async listarLivros() {
-    // Futuro Back-end: return await (await fetch('/api/livros')).json();
-    return bancoEmMemoria.livros;
+    const resp = await fetch(`${API_URL}/livros`);
+    if (!resp.ok) throw new Error('Erro ao carregar livros do banco.');
+    cacheLivros = await resp.json();
+    return cacheLivros;
   },
 
   async buscarUsuario() {
-    // Futuro Back-end: return await (await fetch('/api/usuario')).json();
-    return bancoEmMemoria.usuario;
+    const resp = await fetch(`${API_URL}/usuario/${RA_USUARIO_LOGADO}`);
+    if (!resp.ok) throw new Error('Erro ao carregar dados do usuário.');
+    return await resp.json();
   },
 
   async listarCirculacao() {
-    // Futuro Back-end: return await (await fetch('/api/admin/circulacao')).json();
-    return bancoEmMemoria.circulacao;
+    const resp = await fetch(`${API_URL}/admin/circulacao`);
+    if (!resp.ok) throw new Error('Erro ao carregar circulação.');
+    return await resp.json();
   },
 
   async reservarExemplar(livroId, tombo) {
-    // Futuro Back-end: await fetch('/api/reservas', { method: 'POST', body: JSON.stringify({ livroId, tombo }) });
-    const livro = bancoEmMemoria.livros.find((l) => l.id === livroId);
-    const exemplar = livro.exemplares.find((e) => e.tombo === tombo);
-
-    if (exemplar.status === 'Disponível') {
-      exemplar.status = 'Reservado';
-    }
-
-    bancoEmMemoria.usuario.reservas.unshift({
-      id: 'RES-' + Math.floor(100 + Math.random() * 900),
-      titulo: livro.titulo,
-      campus: exemplar.campus,
-      status: 'Pronto para Retirada'
+    const resp = await fetch(`${API_URL}/reservas`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ra: RA_USUARIO_LOGADO, livroId, tombo })
     });
+    const dados = await resp.json();
+    if (!resp.ok) throw new Error(dados.erro || 'Erro ao reservar.');
   },
 
   async renovarEmprestimo(emprestimoId) {
-    // Futuro Back-end: await fetch(`/api/emprestimos/${emprestimoId}/renovar`, { method: 'POST' });
-    const item = bancoEmMemoria.usuario.emprestimosAtivos.find((e) => e.id === emprestimoId);
-    if (item && item.renovacoes < 2) {
-      item.renovacoes += 1;
-      item.devolucao = '09/12/2026';
-      return true;
-    }
-    return false;
+    const resp = await fetch(`${API_URL}/emprestimos/${emprestimoId}/renovar`, {
+      method: 'POST'
+    });
+    const dados = await resp.json();
+    if (!resp.ok) throw new Error(dados.erro || 'Não foi possível renovar.');
   },
 
   async registrarOperacaoBalcao(modo, ra, nome, tombo) {
-    // Futuro Back-end: await fetch(`/api/admin/${modo}`, { method: 'POST', ... });
-    let livroEncontrado = null;
-    let exemplarEncontrado = null;
-
-    for (const livro of bancoEmMemoria.livros) {
-      const ex = livro.exemplares.find((e) => e.tombo.toUpperCase() === tombo.toUpperCase());
-      if (ex) {
-        livroEncontrado = livro;
-        exemplarEncontrado = ex;
-        break;
-      }
-    }
-
-    if (!exemplarEncontrado) {
-      throw new Error(`Código "${tombo}" não encontrado no acervo.`);
-    }
-
-    if (modo === 'emprestimo') {
-      if (exemplarEncontrado.status === 'Emprestado') {
-        throw new Error(`O exemplar ${tombo} já está emprestado.`);
-      }
-      exemplarEncontrado.status = 'Emprestado';
-      bancoEmMemoria.circulacao.unshift({
-        protocolo: 'EMP-' + Math.floor(9100 + Math.random() * 899),
-        leitor: `${nome} (${ra})`,
-        obra: `${livroEncontrado.titulo} (${exemplarEncontrado.tombo})`,
-        devolucao: '02/12/2026',
-        status: 'Em dia'
-      });
-    } else {
-      exemplarEncontrado.status = 'Disponível';
-      bancoEmMemoria.circulacao = bancoEmMemoria.circulacao.filter(
-        (c) => !c.obra.toUpperCase().includes(tombo.toUpperCase())
-      );
-    }
+    const resp = await fetch(`${API_URL}/admin/balcao`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ modo, ra, nome, tombo })
+    });
+    const dados = await resp.json();
+    if (!resp.ok) throw new Error(dados.erro || 'Erro na operação do balcão.');
   }
 };
 
@@ -204,18 +65,14 @@ let livroAtualId = 'bk-001';
 let tamanhoFonteLeitor = 15;
 
 function mostrarTela(nomeTela, botaoClicado) {
-  // Esconde todas as telas
   document.querySelectorAll('.screen').forEach((tela) => tela.classList.remove('active'));
-  // Mostra a tela escolhida
   document.getElementById(`screen-${nomeTela}`).classList.add('active');
 
-  // Atualiza botão ativo na barra superior
   if (botaoClicado) {
     document.querySelectorAll('.tab-btn').forEach((btn) => btn.classList.remove('active'));
     botaoClicado.classList.add('active');
   }
 
-  // Esconde cabeçalho público quando estiver no painel administrativo
   const header = document.getElementById('main-header');
   const footer = document.getElementById('main-footer');
   if (nomeTela === 'admin') {
@@ -238,19 +95,25 @@ function mostrarAviso(mensagem, erro = false) {
 
 
 /* ==========================================================================
-   PARTE 3: FUNÇÕES DE RENDERIZAÇÃO (PREENCHEM O HTML)
+   PARTE 3: RENDERIZAÇÃO DAS TELAS COM OS DADOS DO MYSQL
    ========================================================================== */
 
 async function atualizarTudo() {
-  const livros = await apiService.listarLivros();
-  const usuario = await apiService.buscarUsuario();
-  const circulacao = await apiService.listarCirculacao();
+  try {
+    const [livros, usuario, circulacao] = await Promise.all([
+      apiService.listarLivros(),
+      apiService.buscarUsuario(),
+      apiService.listarCirculacao()
+    ]);
 
-  renderizarCatalogo(livros);
-  renderizarRanking(livros);
-  renderizarDetalhesLivro(livros.find((l) => l.id === livroAtualId) || livros[0]);
-  renderizarPerfil(usuario);
-  renderizarAdmin(livros, usuario, circulacao);
+    renderizarCatalogo(livros);
+    renderizarRanking(livros);
+    renderizarDetalhesLivro(livros.find((l) => l.id === livroAtualId) || livros[0]);
+    renderizarPerfil(usuario);
+    renderizarAdmin(livros, usuario, circulacao);
+  } catch (erro) {
+    mostrarAviso('Falha ao conectar com o servidor Node/MySQL: ' + erro.message, true);
+  }
 }
 
 function renderizarCatalogo(livros) {
@@ -312,6 +175,7 @@ function renderizarRanking(livros) {
 }
 
 function renderizarDetalhesLivro(livro) {
+  if (!livro) return;
   const container = document.getElementById('detalhes-livro-container');
   container.innerHTML = `
     <div class="details-grid">
@@ -388,26 +252,31 @@ function renderizarDetalhesLivro(livro) {
 }
 
 function renderizarPerfil(usuario) {
+  document.getElementById('perfil-nome').textContent = usuario.nome;
+  document.getElementById('perfil-curso').textContent = usuario.curso;
   document.getElementById('stat-ativos').textContent = usuario.emprestimosAtivos.length;
   document.getElementById('stat-reservas').textContent = usuario.reservas.length;
   document.getElementById('mobile-qtd-emprestimos').textContent = usuario.emprestimosAtivos.length;
   document.getElementById('mobile-qtd-reservas').textContent = usuario.reservas.length;
 
-  document.getElementById('lista-emprestimos-usuario').innerHTML = usuario.emprestimosAtivos
-    .map(
-      (emp) => `
-      <div class="list-row">
-        <div>
-          <strong>${emp.titulo}</strong>
-          <p class="muted">Tombo: ${emp.tombo} • Devolução: ${emp.devolucao}</p>
-        </div>
-        <button class="btn btn-primary" onclick="acaoRenovar('${emp.id}')">
-          Renovar (${emp.renovacoes}/2)
-        </button>
-      </div>
-    `
-    )
-    .join('');
+  document.getElementById('lista-emprestimos-usuario').innerHTML =
+    usuario.emprestimosAtivos.length === 0
+      ? '<p class="muted">Nenhum empréstimo ativo no momento.</p>'
+      : usuario.emprestimosAtivos
+          .map(
+            (emp) => `
+          <div class="list-row">
+            <div>
+              <strong>${emp.titulo}</strong>
+              <p class="muted">Tombo: ${emp.tombo} • Devolução: ${emp.devolucao}</p>
+            </div>
+            <button class="btn btn-primary" onclick="acaoRenovar('${emp.id}')">
+              Renovar (${emp.renovacoes}/2)
+            </button>
+          </div>
+        `
+          )
+          .join('');
 
   document.getElementById('lista-reservas-usuario').innerHTML =
     usuario.reservas.length === 0
@@ -462,34 +331,39 @@ function renderizarAdmin(livros, usuario, circulacao) {
    ========================================================================== */
 
 function filtrarCatalogo() {
-  atualizarTudo();
+  renderizarCatalogo(cacheLivros);
 }
 
 function abrirDetalhesLivro(id) {
   livroAtualId = id;
-  atualizarTudo();
+  renderizarDetalhesLivro(cacheLivros.find((l) => l.id === id));
   mostrarTela('details');
 }
 
 async function acaoReservar(livroId, tombo) {
-  await apiService.reservarExemplar(livroId, tombo);
-  await atualizarTudo();
-  mostrarAviso(`Reserva confirmada para o exemplar ${tombo}!`);
+  try {
+    await apiService.reservarExemplar(livroId, tombo);
+    await atualizarTudo();
+    mostrarAviso(`Reserva salva no MySQL para o exemplar ${tombo}!`);
+  } catch (erro) {
+    mostrarAviso(erro.message, true);
+  }
 }
 
 function reservarPrimeiroLivre(livroId) {
-  const livro = bancoEmMemoria.livros.find((l) => l.id === livroId);
+  const livro = cacheLivros.find((l) => l.id === livroId);
+  if (!livro) return;
   const livre = livro.exemplares.find((e) => e.status === 'Disponível') || livro.exemplares[0];
   acaoReservar(livroId, livre.tombo);
 }
 
 async function acaoRenovar(emprestimoId) {
-  const ok = await apiService.renovarEmprestimo(emprestimoId);
-  if (ok) {
+  try {
+    await apiService.renovarEmprestimo(emprestimoId);
     await atualizarTudo();
-    mostrarAviso('Empréstimo renovado por +14 dias!');
-  } else {
-    mostrarAviso('Limite máximo de 2 renovações atingido.', true);
+    mostrarAviso('Empréstimo renovado por +14 dias no banco de dados!');
+  } catch (erro) {
+    mostrarAviso(erro.message, true);
   }
 }
 
@@ -511,8 +385,8 @@ async function processarBalcao(event) {
     await atualizarTudo();
     mostrarAviso(
       modo === 'emprestimo'
-        ? `Empréstimo do exemplar ${tombo} registrado!`
-        : `Devolução do exemplar ${tombo} concluída!`
+        ? `Empréstimo do exemplar ${tombo} gravado no MySQL!`
+        : `Devolução do exemplar ${tombo} gravada no MySQL!`
     );
   } catch (erro) {
     mostrarAviso(erro.message, true);
@@ -530,5 +404,4 @@ function mudarTemaLeitor(tema) {
   leitor.classList.add(`reader-${tema}`);
 }
 
-// Inicializa as telas ao abrir a página
 document.addEventListener('DOMContentLoaded', atualizarTudo);
